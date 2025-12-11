@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Webhook Page Refresh</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="logo">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path
+            d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"
+            fill="currentColor" />
+        </svg>
+      </div>
+      <h1 class="title">Webhook Refresh</h1>
+      <div class="status-indicator" id="statusIndicator">
+        <span class="status-dot"></span>
+        <span class="status-text" id="statusText">Offline</span>
+      </div>
+    </header>
+
+    <section class="config-section">
+      <label class="input-label" for="serverUrl">Server URL</label>
+      <div class="input-group">
+        <input type="text" id="serverUrl" class="input" placeholder="https://your-worker.workers.dev">
+        <button id="connectBtn" class="btn btn-primary">Connect</button>
+      </div>
+    </section>
+
+    <section class="history-section">
+      <div class="section-header">
+        <h2 class="section-title">Refresh History</h2>
+        <button id="clearBtn" class="btn btn-small">Clear</button>
+      </div>
+      <div class="history-list" id="historyList">
+        <div class="empty-state">No records</div>
+      </div>
+    </section>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+
+</html>

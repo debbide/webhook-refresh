@@ -1,0 +1,9 @@
+services:
+  webhook-refresh:
+    build: .
+    container_name: webhook-refresh
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+    restart: unless-stopped
