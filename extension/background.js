@@ -6,6 +6,7 @@ const browserAPI = typeof browser !== 'undefined' ? browser : chrome;
 // 轮询状态
 let pollInterval = null;
 let lastMessageId = '0';
+let lastRefreshKey = ''; // 用于去重
 
 // 连接状态
 let connectionStatus = 'disconnected';
@@ -39,7 +40,8 @@ function startPolling(baseUrl) {
       const response = await fetch(`${pollUrl}?since=${lastMessageId}`);
       const data = await response.json();
 
-      if (data.type === 'refresh' && data.id) {
+      if (data.type === 'refresh' && data.id && data.id !== lastRefreshKey) {
+        lastRefreshKey = data.id;
         lastMessageId = data.id;
         await refreshTabs(data.url, data.match || 'exact');
       }
@@ -56,21 +58,25 @@ function stopPolling() {
   }
 }
 
+// 标准化 URL（去掉末尾斜杠和 hash）
+function normalizeUrl(url) {
+  return url.split('#')[0].replace(/\/+$/, '');
+}
+
 // 刷新匹配的标签页
 async function refreshTabs(targetUrl, matchMode) {
   const tabs = await browserAPI.tabs.query({});
   let refreshedCount = 0;
+  const normalizedTarget = normalizeUrl(targetUrl);
 
   for (const tab of tabs) {
     if (!tab.url) continue;
 
     let shouldRefresh = false;
     if (matchMode === 'prefix') {
-      shouldRefresh = tab.url.startsWith(targetUrl);
+      shouldRefresh = normalizeUrl(tab.url).startsWith(normalizedTarget);
     } else {
-      const tabUrlWithoutHash = tab.url.split('#')[0];
-      const targetUrlWithoutHash = targetUrl.split('#')[0];
-      shouldRefresh = tabUrlWithoutHash === targetUrlWithoutHash;
+      shouldRefresh = normalizeUrl(tab.url) === normalizedTarget;
     }
 
     if (shouldRefresh) {
@@ -104,6 +110,7 @@ browserAPI.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.type === 'connect') {
     browserAPI.storage.local.set({ serverUrl: message.url });
     lastMessageId = '0';
+    lastRefreshKey = '';
     connect(message.url);
     sendResponse({ success: true });
   } else if (message.type === 'disconnect') {
@@ -112,6 +119,9 @@ browserAPI.runtime.onMessage.addListener((message, sender, sendResponse) => {
     sendResponse({ success: true });
   } else if (message.type === 'getStatus') {
     sendResponse({ status: connectionStatus });
+  } else if (message.type === 'clearHistory') {
+    refreshHistory = [];
+    sendResponse({ success: true });
   }
   return true;
 });

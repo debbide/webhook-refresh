@@ -25,8 +25,9 @@ app.get('/health', (req, res) => {
 
 // Poll endpoint
 app.get('/poll', (req, res) => {
-    const since = req.query.since || '0';
-    if (latestRefresh && latestRefresh.id > since) {
+    const since = parseInt(req.query.since) || 0;
+    if (latestRefresh && parseInt(latestRefresh.id) > since) {
+        console.log(`[Poll] Returning refresh: ${latestRefresh.id}, since: ${since}`);
         return res.json(latestRefresh);
     }
     res.json({ type: 'none' });

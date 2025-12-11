@@ -113,6 +113,7 @@ connectBtn.addEventListener('click', async () => {
 
 clearBtn.addEventListener('click', async () => {
     await browserAPI.storage.local.set({ refreshHistory: [] });
+    browserAPI.runtime.sendMessage({ type: 'clearHistory' });
     renderHistory([]);
 });
 
